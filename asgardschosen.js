@@ -116,6 +116,47 @@ function (dojo, declare) {
                 }
             });
 
+
+            // delete in release
+            // delete in release
+            // delete in release
+            const legalTilePlacementCoords = {
+                "-6,5": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+                "-2,5": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+                "4,5": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+                "4,-1": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+                "-2,-3": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+                "-4,-3": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+                "-6,-1": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+                "-8,3": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+                "-8,1": { "type": "land", "rotation": 180, "id": "landtile_blank" },
+            };
+
+            document.getElementsByClassName('scrollmap_scrollable')[0].insertAdjacentHTML('beforeend', `
+                <div id="legal-tile-container"></div>
+            `);
+            const legalTileContainer = document.getElementById('legal-tile-container');
+
+            Object.entries(legalTilePlacementCoords).forEach(([coordinates, tile]) => {
+                const [ x, y ] = this.getCoordinatesFromString(coordinates);
+                const tile_type = tile["type"];
+                const tile_rotation = tile["rotation"];
+
+                // console.log(`terrain: ${X}, ${Y}`)
+                // console.log(`tile_id: ${TILE_ID}`)
+
+                if (tile_type === "land") {
+                    this.placeLandTileBlank(x, y, tile_rotation, legalTileContainer);
+                }
+                if (tile_type === "city") {
+                    this.placeCityTileBlank(x, y, tile_rotation, legalTileContainer);
+                }
+            });
+            // delete in release
+            // delete in release
+            // delete in release
+
+
             // Example to add a div on the game area
             document.getElementById('game_play_area').insertAdjacentHTML('beforeend', `
                 <div id="player-tables"></div>
@@ -236,6 +277,24 @@ function (dojo, declare) {
             script.
         
         */
+
+        placeLandTileBlank: function (x, y, rotationDegrees, container) {
+            const [ xOffset, yOffset ] = this.getCoordinatesFromString(this.TERRAIN_TILE_CORNER_OFFSET[rotationDegrees]);
+
+            const displayX = x + xOffset;
+            const displayY = y + yOffset;
+
+            const tile = document.createElement('div');
+            tile.id = "blank_" + x + "_" + y;
+            tile.className = "tile-land-blank";
+
+            container.appendChild(tile);
+
+            tile.style.transform = `rotate(${rotationDegrees}deg)`;
+            tile.style.left = `${Math.floor(displayX / 2) * this.TERRAIN_WIDTH}px`;
+            tile.style.top = `${Math.floor(displayY / 2) * -this.TERRAIN_WIDTH}px`;
+        },
+
 
         placeLandTile: function (x, y, rotation_degrees, tile_id) {
             const [ X_OFFSET, Y_OFFSET ] = this.getCoordinatesFromString(this.TERRAIN_TILE_CORNER_OFFSET[rotation_degrees]);
