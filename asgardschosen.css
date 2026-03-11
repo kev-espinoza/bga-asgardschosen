@@ -111,6 +111,19 @@
     height: var(--land-tile-height);
     clip-path: path("M 0 112 A 56 56, 0 0 0, 56 56 l 88 0 A 56 56, 0 0 1, 256 56 l 88 0 A 56 56, 0 0 0, 400 112 l 0 88 A 56 56, 0 0 0, 344 256 l -88 0 A 56 56, 0 0 0, 144 256 l -88 0 A 56 56, 0 0 0, 0 200");
     background-color: white;
+    cursor: pointer;
+}
+
+.tile-hover {
+    position: absolute;
+    top: calc(-1 * var(--circle-radius));
+    width: var(--land-tile-width);
+    height: var(--land-tile-height);
+    background-position: 0px 0px;
+    background-image: url('img/tiles-land.png');
+    pointer-events: inherit;
+    opacity: 60%;
+    z-index: 1;
 }
 
 .terrain-hitbox {

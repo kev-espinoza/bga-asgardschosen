@@ -287,6 +287,12 @@ function (dojo, declare) {
             const tile = document.createElement('div');
             tile.id = "blank_" + x + "_" + y;
             tile.className = "tile-land-blank";
+            tile.addEventListener("mouseenter", () => {
+                tile.classList.add("tile-hover");
+            });
+            tile.addEventListener("mouseleave", () => {
+                tile.classList.remove("tile-hover");
+            })
 
             container.appendChild(tile);
 
