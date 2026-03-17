@@ -101,18 +101,23 @@
     pointer-events: none;
 }
 
-.tile-land-blank-container {
-    position: absolute;
-    overflow: visible;
-    width: calc(2 * var(--terrain-width));
-    height: var(--terrain-width);
-    transform: rotate(0deg);
-    transform-origin: top left;
-    z-index: 1;
-}
-
 #legal-tile-container {
     opacity: 60%;
+}
+
+#visual-layer {
+    position: absolute;
+    z-index: 3;
+}
+
+#hitbox-layer {
+    position: absolute;
+    z-index: 2;
+}
+
+#overlay-layer {
+    position: absolute;
+    z-index: 1;
 }
 
 /* .tile-land-blank {

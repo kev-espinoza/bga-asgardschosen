@@ -116,10 +116,6 @@ function (dojo, declare) {
                 }
             });
 
-
-            // delete in release
-            // delete in release
-            // delete in release
             const legalTilePlacementCoords = {
                 "-3,3": { "type": "land", "rotation": 180, "id": "landtile_7" },
                 "1,3": { "type": "land", "rotation": 180, "id": "landtile_7" },
@@ -130,7 +126,6 @@ function (dojo, declare) {
                 "7,-3": { "type": "land", "rotation": 180, "id": "landtile_7" },
                 "-1,-5": { "type": "land", "rotation": 180, "id": "landtile_7" },
                 "1,-5": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "3,-5": { "type": "land", "rotation": 180, "id": "landtile_7" },
             };
 
             const scrollmapContainer = document.getElementsByClassName('scrollmap_scrollable')[0];
@@ -139,55 +134,41 @@ function (dojo, declare) {
             legalTileContainer.id = "legal-tile-container";
             scrollmapContainer.appendChild(legalTileContainer);
 
+            const visualLayerContainer = document.createElement('div');
+            visualLayerContainer.id = 'visual-layer';
+            legalTileContainer.appendChild(visualLayerContainer);
+
+            const hitboxLayerContainer = document.createElement('div');
+            hitboxLayerContainer.id = 'hitbox-layer';
+            legalTileContainer.appendChild(hitboxLayerContainer);
+
+            const overlayLayerContainer = document.createElement('div');
+            overlayLayerContainer.id = 'overlay-layer';
+            legalTileContainer.appendChild(overlayLayerContainer);
+
             Object.entries(legalTilePlacementCoords).forEach(([coordinates, tile]) => {
                 const [ x, y ] = this.getCoordinatesFromString(coordinates);
                 const tileType = tile["type"];
                 const tileRotation = tile["rotation"];
                 const tileId = tile['id'];
 
-                this.placeLandTileBlank4(tileId, x, y, tileRotation);
+                const background = this.constructLandTileBackground(tileId, false);
+                const backgroundTile = this.buildTile(tileId, [ background ]);
+                this.placeTile(backgroundTile, x, y, tileRotation, visualLayerContainer);
 
-                // const blankTile = this.constructLandTileContainer(x, y, `${x}_${y}_${tileId}`, tileRotation);
-                // this.placeBlankLandTile(tileId, x, y, tileRotation, blankTile, legalTileContainer);
+                const hitboxLeft = this.constructLandTileLeftHitbox(tileId, x, y, tileRotation);
+                const hitboxRight = this.constructLandTileRightHitbox(tileId, x, y, tileRotation);
+                const hitboxCircle = this.constructLandTileCircleHitbox(tileId, x, y, tileRotation);
+                this.setupHitboxEventListeners(hitboxLeft, background, x, y);
+                this.setupHitboxEventListeners(hitboxRight, background, x, y);
+                this.setupHitboxEventListeners(hitboxCircle, background, x, y);
+                const hitboxTile = this.buildTile(tileId, [ hitboxLeft, hitboxRight, hitboxCircle ], x+y, `tile_${x}_${y}_${tileRotation}`);
+                this.placeTile(hitboxTile, x, y, tileRotation, hitboxLayerContainer);
+
+                const overlay = this.constructLandTileOverlay();
+                const overlayTile = this.buildTile(tileId, [ overlay ]);
+                this.placeTile(overlayTile, x, y, tileRotation, overlayLayerContainer);
             });
-
-            // document.getElementsByClassName('scrollmap_scrollable')[0].insertAdjacentHTML('beforeend', `
-            //     <div id="legal-tile-container"></div>
-            // `);
-            // const legalTileContainer = document.getElementById('legal-tile-container');
-
-            // Object.entries(legalTilePlacementCoords).forEach(([coordinates, tile]) => {
-            //     const [ x, y ] = this.getCoordinatesFromString(coordinates);
-            //     const tile_type = tile["type"];
-            //     const tile_rotation = tile["rotation"];
-
-            //     // console.log(`terrain: ${X}, ${Y}`)
-            //     // console.log(`tile_id: ${TILE_ID}`)
-
-            //     if (tile_type === "land") {
-            //         this.placeLandTileBlank(x, y, tile_rotation, legalTileContainer);
-            //     }
-            //     if (tile_type === "city") {
-            //         this.placeCityTileBlank(x, y, tile_rotation, legalTileContainer);
-            //     }
-            // });
-
-            // Object.entries(legalTilePlacementCoords).forEach(([coordinates, tile]) => {
-            //     const [ X, Y ] = this.getCoordinatesFromString(coordinates);
-            //     const TILE_TYPE = tile["type"];
-            //     const TILE_ROTATION = tile["rotation"];
-            //     const TILE_ID = tile["id"];
-
-            //     if (TILE_TYPE === "land") {
-            //         this.placeLandTileBlank2(X, Y, TILE_ROTATION, TILE_ID);
-            //     }
-            // });
-
-
-            // delete in release
-            // delete in release
-            // delete in release
-
 
             // Example to add a div on the game area
             document.getElementById('game_play_area').insertAdjacentHTML('beforeend', `
@@ -309,241 +290,102 @@ function (dojo, declare) {
             script.
         
         */
+        buildTile: function(tileId, children, zIndex = null, name = null) {
+            const tileContainer = document.createElement('div');
+            tileContainer.classList.add('tile-land-container');
 
-        placeLandTileBlank: function (x, y, rotationDegrees, container) {
+            if (name != null) {
+                tileContainer.id = name;
+            }
+
+            if (zIndex != null) {
+                tileContainer.style.zIndex = zIndex;
+            }
+
+            children.forEach(child => {
+                tileContainer.appendChild(child);
+            });
+
+            return tileContainer;
+        },
+
+        placeTile: function(tile, x, y, rotationDegrees, parent) {
             const [ xOffset, yOffset ] = this.getCoordinatesFromString(this.TERRAIN_TILE_CORNER_OFFSET[rotationDegrees]);
 
             const displayX = x + xOffset;
             const displayY = y + yOffset;
 
-            const tileContainer = document.createElement('div');
-            tileContainer.id = "blank_" + x + "_" + y;
-            tileContainer.className = "tile-land-blank-container";
-            container.appendChild(tileContainer);
-
-
-            const tile = document.createElement('div');
-            tile.id = "blank_" + x + "_" + y;
-            tile.className = "tile-land-blank";
-            tile.addEventListener("mouseenter", () => {
-                tile.classList.add("tile-hover");
-                tileContainer.style.zIndex = 2;
-            });
-            tile.addEventListener("mouseleave", () => {
-                tile.classList.add("tile-hover");
-                tileContainer.style.zIndex = 0;
-            })
-
-            tileContainer.appendChild(tile);
-
-            tileContainer.style.transform = `rotate(${rotationDegrees}deg)`;
-            tileContainer.style.left = `${Math.floor(displayX / 2) * this.TERRAIN_WIDTH}px`;
-            tileContainer.style.top = `${Math.floor(displayY / 2) * -this.TERRAIN_WIDTH}px`;
-        },
-
-        placeLandTileBlank2: function (x, y, rotation_degrees, tile_id) {
-            const [ X_OFFSET, Y_OFFSET ] = this.getCoordinatesFromString(this.TERRAIN_TILE_CORNER_OFFSET[rotation_degrees]);
-
-            const DISPLAY_X = x + X_OFFSET;
-            const DISPLAY_Y = y + Y_OFFSET;
-
-            const TERRITORY_OFFSET = this.LAND_TILE_TERRITORY_OFFSETS[rotation_degrees];
-            const LEFT_TERRITORY_ID = this.constructTerritoryName(x, y, TERRITORY_OFFSET['left']);
-            const RIGHT_TERRITORY_ID = this.constructTerritoryName(x, y, TERRITORY_OFFSET['right']);
-            const ENCHANTEDLAND_TERRITORY_ID = this.constructTerritoryName(x, y, TERRITORY_OFFSET['enchantedland']);
-
-            element_id = `blank_${tile_id}_${x}_${y}`
-
-            document.getElementsByClassName('scrollmap_scrollable')[0].insertAdjacentHTML('beforeend', `
-                <div id="${element_id}" class="tile-land-container">
-                    <div id="${element_id}-image" class="tile-land-background"></div>
-                    <div id="${LEFT_TERRITORY_ID}" class="terrain-hitbox left-terrain"></div>
-                    <div id="${RIGHT_TERRITORY_ID}" class="terrain-hitbox right-terrain"></div>
-                    <div id="${ENCHANTEDLAND_TERRITORY_ID}" class="enchanted-circle" style="background-color: white;opacity: 60%;"></div>
-                </div>
-            `);
-
-            let tile_image = document.getElementById(`${element_id}-image`);
-            const [ BACKGROUNDPOSITION_X, BACKGROUNDPOSITION_Y ] = this.getLandTileBackgroundPosition(tile_id);
-            tile_image.style.backgroundPositionX = `${BACKGROUNDPOSITION_X}px`;
-            tile_image.style.backgroundPositionY = `${BACKGROUNDPOSITION_Y}px`;
-            tile_image.style.display = "none"
-
-            let tile = document.getElementById(element_id);
-            tile.style.transform = `rotate(${rotation_degrees}deg)`;
-            tile.style.left = `${Math.floor(DISPLAY_X / 2) * this.TERRAIN_WIDTH}px`;
-            tile.style.top = `${Math.floor(DISPLAY_Y / 2) * -this.TERRAIN_WIDTH}px`;
-
-            const el = document.getElementById(element_id);
-            const circle = el.getElementsByClassName("enchanted-circle")[0];
-            circle.addEventListener("mouseenter", () => {
-                tile_image.style.display = ""
-            });
-            circle.addEventListener("mouseleave", () => {
-                tile_image.style.display = "none"
-            })
-        },
-
-        placeLandTileBlank3: function (x, y, rotation_degrees, tile_id) {
-            const [ xOffset, yOffset ] = this.getCoordinatesFromString(this.TERRAIN_TILE_CORNER_OFFSET[rotation_degrees]);
-
-            const displayX = x + xOffset;
-            const displayY = y + yOffset;
-
-            const TERRITORY_OFFSET = this.LAND_TILE_TERRITORY_OFFSETS[rotation_degrees];
-            const LEFT_TERRITORY_ID = this.constructTerritoryName(x, y, TERRITORY_OFFSET['left']);
-            const RIGHT_TERRITORY_ID = this.constructTerritoryName(x, y, TERRITORY_OFFSET['right']);
-            const ENCHANTEDLAND_TERRITORY_ID = this.constructTerritoryName(x, y, TERRITORY_OFFSET['enchantedland']);
-
-            const element_id = `blank_${tile_id}_${x}_${y}`
-
-            document.getElementsByClassName('scrollmap_scrollable')[0].insertAdjacentHTML('beforeend', `
-                <div id="${element_id}" class="tile-land-container">
-                    <div id="${element_id}-image" class="tile-land-background"></div>
-                    <div id="${LEFT_TERRITORY_ID}" class="terrain-hitbox left-terrain"></div>
-                    <div id="${RIGHT_TERRITORY_ID}" class="terrain-hitbox right-terrain"></div>
-                    <div id="${ENCHANTEDLAND_TERRITORY_ID}" class="enchanted-circle" style="background-color: white;opacity: 60%;"></div>
-                </div>
-            `);
-
-            let tile_image = document.getElementById(`${element_id}-image`);
-            const [ BACKGROUNDPOSITION_X, BACKGROUNDPOSITION_Y ] = this.getLandTileBackgroundPosition(tile_id);
-            tile_image.style.backgroundPositionX = `${BACKGROUNDPOSITION_X}px`;
-            tile_image.style.backgroundPositionY = `${BACKGROUNDPOSITION_Y}px`;
-            tile_image.style.display = "none"
-
-            let tile = document.getElementById(element_id);
-            tile.style.transform = `rotate(${rotation_degrees}deg)`;
+            tile.style.transform = `rotate(${rotationDegrees}deg)`;
             tile.style.left = `${Math.floor(displayX / 2) * this.TERRAIN_WIDTH}px`;
             tile.style.top = `${Math.floor(displayY / 2) * -this.TERRAIN_WIDTH}px`;
 
-            const el = document.getElementById(element_id);
-            const circle = el.getElementsByClassName("enchanted-circle")[0];
-            circle.addEventListener("mouseenter", () => {
-                tile_image.style.display = ""
-            });
-            circle.addEventListener("mouseleave", () => {
-                tile_image.style.display = "none"
-            })
+            parent.appendChild(tile);
         },
 
-        placeLandTileBlank4: function(tileId, x, y, rotationDegrees) {
-            const elementId = `blank_${tileId}_${x}_${y}`
+        constructLandTileBackground: function(tileId, isVisible) {
+            const backgroundImage = document.createElement('div');
+            // backgroundImage.id = `${tileId}-image`;
+            backgroundImage.classList.add('tile-land-background');
 
-            const legalTileContainer = document.getElementById('legal-tile-container');
-            
-            const blankLandTileContainer = document.createElement('div');
-            blankLandTileContainer.id = elementId;
-            blankLandTileContainer.classList.add('tile-land-blank-container');
-            blankLandTileContainer.style.zIndex = x + y;
-            
-            const tileBlankImage = document.createElement('div');
-            tileBlankImage.id = ``;
-            tileBlankImage.classList.add('tile-land-blank');
-            blankLandTileContainer.appendChild(tileBlankImage);
+            const [ backgroundPositionX, backgroundPositionY ] = this.getLandTileBackgroundPosition(tileId);
+            backgroundImage.style.backgroundPositionX = `${backgroundPositionX}px`;
+            backgroundImage.style.backgroundPositionY = `${backgroundPositionY}px`;
 
-            const tileBackgroundImage = document.createElement('div');
-            tileBackgroundImage.id = `${elementId}-image`;
-            tileBackgroundImage.classList.add('tile-land-background');
-            tileBackgroundImage.style.display = "none";
-            blankLandTileContainer.appendChild(tileBackgroundImage);
+            if (!isVisible) {
+                backgroundImage.style.display = "none";
+            }
 
-            const TERRITORY_OFFSET = this.LAND_TILE_TERRITORY_OFFSETS[rotationDegrees];
-            const leftTerritoryId = this.constructTerritoryName(x, y, TERRITORY_OFFSET['left']);
-            const rightTerritoryId = this.constructTerritoryName(x, y, TERRITORY_OFFSET['right']);
-            const enchantedLandTerritoryId = this.constructTerritoryName(x, y, TERRITORY_OFFSET['enchantedland']);
+            return backgroundImage;
+        },
 
-            const leftTerritory = document.createElement('div');
-            leftTerritory.id = leftTerritoryId;
-            leftTerritory.classList.add("terrain-hitbox", "left-terrain");
-            blankLandTileContainer.appendChild(leftTerritory);
+        constructLandTileLeftHitbox: function(tileId, x, y, rotationDegrees) {
+            const territoryOffset = this.LAND_TILE_TERRITORY_OFFSETS[rotationDegrees];
+            const leftTerrainId = this.constructTerritoryName(x, y, territoryOffset['left']);
 
-            const rightTerritory = document.createElement('div');
-            rightTerritory.id = rightTerritoryId;
-            rightTerritory.classList.add("terrain-hitbox", "right-terrain");
-            blankLandTileContainer.appendChild(rightTerritory);
+            const leftTerrain = document.createElement('div');
+            // leftTerrain.id = `${leftTerrainId}_${tileId}`;
+            leftTerrain.classList.add("terrain-hitbox", "left-terrain");
+
+            return leftTerrain;
+        },
+
+        constructLandTileRightHitbox: function(tileId, x, y, rotationDegrees) {
+            const territoryOffset = this.LAND_TILE_TERRITORY_OFFSETS[rotationDegrees];
+            const rightTerrainId = this.constructTerritoryName(x, y, territoryOffset['right']);
+
+            const rightTerrain = document.createElement('div');
+            // rightTerrain.id = `${rightTerrainId}_${tileId}`;
+            rightTerrain.classList.add("terrain-hitbox", "right-terrain");
+
+            return rightTerrain;
+        },
+
+        constructLandTileCircleHitbox: function(tileId, x, y, rotationDegrees) {
+            const territoryOffset = this.LAND_TILE_TERRITORY_OFFSETS[rotationDegrees];
+            const enchantedLandId = this.constructTerritoryName(x, y, territoryOffset['enchantedland']);
 
             const enchantedLand = document.createElement('div');
-            enchantedLand.id = enchantedLandTerritoryId;
+            // enchantedLand.id = `${enchantedLandId}_${tileId}`;
             enchantedLand.classList.add("enchanted-circle");
-            blankLandTileContainer.appendChild(enchantedLand);
 
-            // const enchantedCircle = document.createElement('div');
-            // enchantedCircle.id = `${elementId}-circle`;
-            // enchantedCircle.classList.add('enchanted-circle');
-            // blankLandTileContainer.appendChild(enchantedCircle);
+            return enchantedLand;
+        },
 
-            // .insertAdjacentHTML('beforeend', `
-            //     <div id="${elementId}" class="tile-land-blank-container">
-            //         <div id="${elementId}-image" class="tile-land-background"></div>
-            //         <div id="${elementId}-image" class="tile-land-background"></div>
-            //     </div>
-            // `);
+        constructLandTileOverlay: function() {
+            const tileOverlay = document.createElement('div');
+            // tileOverlay.id = `${tileId}_overlay`;
+            tileOverlay.classList.add("tile-land-blank");
 
-            const [ BACKGROUNDPOSITION_X, BACKGROUNDPOSITION_Y ] = this.getLandTileBackgroundPosition(tileId);
-            tileBackgroundImage.style.backgroundPositionX = `${BACKGROUNDPOSITION_X}px`;
-            tileBackgroundImage.style.backgroundPositionY = `${BACKGROUNDPOSITION_Y}px`;
-            tileBackgroundImage.style.display = "none";
+            return tileOverlay;
+        },
 
-            const [ xOffset, yOffset ] = this.getCoordinatesFromString(this.TERRAIN_TILE_CORNER_OFFSET[rotationDegrees]);
-            const displayX = x + xOffset;
-            const displayY = y + yOffset;
-            blankLandTileContainer.style.left = `${Math.floor(displayX / 2) * this.TERRAIN_WIDTH}px`;
-            blankLandTileContainer.style.top = `${Math.floor(displayY / 2) * -this.TERRAIN_WIDTH}px`;
-            blankLandTileContainer.style.transform = `rotate(${rotationDegrees}deg)`;
-
-            legalTileContainer.appendChild(blankLandTileContainer);
-
-            leftTerritory.addEventListener("mouseenter", () => {
-                tileBackgroundImage.style.display = "";
-                // blankLandTileContainer.style.zIndex = 100;
+        setupHitboxEventListeners: function(hitbox, background, x, y) {
+            hitbox.addEventListener("mouseenter", () => {
+                background.style.display = "";
             });
-            leftTerritory.addEventListener("mouseleave", () => {
-                tileBackgroundImage.style.display = "none";
-                // blankLandTileContainer.style.zIndex = x + y;
+            hitbox.addEventListener("mouseleave", () => {
+                background.style.display = "none";
             })
-
-            rightTerritory.addEventListener("mouseenter", () => {
-                tileBackgroundImage.style.display = "";
-                // blankLandTileContainer.style.zIndex = 100;
-            });
-            rightTerritory.addEventListener("mouseleave", () => {
-                tileBackgroundImage.style.display = "none";
-                // blankLandTileContainer.style.zIndex = x + y;
-            })
-
-            enchantedLand.addEventListener("mouseenter", () => {
-                tileBackgroundImage.style.display = "";
-                // blankLandTileContainer.style.zIndex = 100;
-            });
-            enchantedLand.addEventListener("mouseleave", () => {
-                tileBackgroundImage.style.display = "none";
-                // blankLandTileContainer.style.zIndex = x + y;
-            })
-
-
-            // const tile_image = document.getElementById(`${tileBackgroundImage.id}-image`);
-            // const [ BACKGROUNDPOSITION_X, BACKGROUNDPOSITION_Y ] = this.getLandTileBackgroundPosition(tileId);
-            // tile_image.style.backgroundPositionX = `${BACKGROUNDPOSITION_X}px`;
-            // tile_image.style.backgroundPositionY = `${BACKGROUNDPOSITION_Y}px`;
-            // tile_image.style.display = "none";
-
-            // const [ xOffset, yOffset ] = this.getCoordinatesFromString(this.TERRAIN_TILE_CORNER_OFFSET[rotationDegrees]);
-            // const displayX = x + xOffset;
-            // const displayY = y + yOffset;
-            // const tile = document.getElementById(elementId);
-            // tile.style.left = `${Math.floor(displayX / 2) * this.TERRAIN_WIDTH}px`;
-            // tile.style.top = `${Math.floor(displayY / 2) * -this.TERRAIN_WIDTH}px`;
-            // tile.style.transform = `rotate(${rotationDegrees}deg)`;
-
-            // const el = document.getElementById(elementId);
-            // const circle = el.getElementsByClassName("enchanted-circle")[0];
-            // circle.addEventListener("mouseenter", () => {
-            //     tile_image.style.display = ""
-            // });
-            // circle.addEventListener("mouseleave", () => {
-            //     tile_image.style.display = "none"
-            // })
         },
 
         placeLandTile: function (x, y, rotation_degrees, tile_id) {
