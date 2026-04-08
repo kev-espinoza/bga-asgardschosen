@@ -117,58 +117,67 @@ function (dojo, declare) {
             });
 
             const legalTilePlacementCoords = {
-                "-3,3": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "1,3": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "7,3": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "-5,1": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "-5,-1": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "-3,-3": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "7,-3": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "-1,-5": { "type": "land", "rotation": 180, "id": "landtile_7" },
-                "1,-5": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                0: {
+                    "-5,3": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "-3,3": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "1,3": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "-1,3": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "3,3": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "5,3": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "-7,1": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "-7,-1": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "-5,-3": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "-3,-5": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                    "5,-3": { "type": "land", "rotation": 0, "id": "landtile_7" },
+                },
+                90: {
+                    "-3,5": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "-1,5": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "1,5": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "3,5": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "5,5": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "-5,3": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "-5,-1": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "-3,-3": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "-1,-5": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "1,-5": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "5,-3": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                    "7,1": { "type": "land", "rotation": 90, "id": "landtile_7" },
+                },
+                180: {
+                    "-3,3": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                    "1,3": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                    "7,3": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                    "-5,1": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                    "-5,-1": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                    "-3,-3": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                    "7,-3": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                    "-1,-5": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                    "1,-5": { "type": "land", "rotation": 180, "id": "landtile_7" },
+                },
+                270: {
+                    "-3,3": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "-1,3": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "1,3": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "3,3": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "5,3": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "-5,1": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "-5,-1": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "-5,-3": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "-3,-5": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "-1,-7": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "1,-7": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "5,-5": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                    "7,-1": { "type": "land", "rotation": 270, "id": "landtile_7" },
+                }
             };
 
             const scrollmapContainer = document.getElementsByClassName('scrollmap_scrollable')[0];
+            this.scrollmapContainer = scrollmapContainer;
+            this.legalTilePlacementCoords = legalTilePlacementCoords;
+            this.rotationDegrees = 0;
 
-            const legalTileContainer = document.createElement('div');
-            legalTileContainer.id = "legal-tile-container";
-            scrollmapContainer.appendChild(legalTileContainer);
-
-            const visualLayerContainer = document.createElement('div');
-            visualLayerContainer.id = 'visual-layer';
-            legalTileContainer.appendChild(visualLayerContainer);
-
-            const hitboxLayerContainer = document.createElement('div');
-            hitboxLayerContainer.id = 'hitbox-layer';
-            legalTileContainer.appendChild(hitboxLayerContainer);
-
-            const overlayLayerContainer = document.createElement('div');
-            overlayLayerContainer.id = 'overlay-layer';
-            legalTileContainer.appendChild(overlayLayerContainer);
-
-            Object.entries(legalTilePlacementCoords).forEach(([coordinates, tile]) => {
-                const [ x, y ] = this.getCoordinatesFromString(coordinates);
-                const tileType = tile["type"];
-                const tileRotation = tile["rotation"];
-                const tileId = tile['id'];
-
-                const background = this.constructLandTileBackground(tileId, false);
-                const backgroundTile = this.buildTile(tileId, [ background ]);
-                this.placeTile(backgroundTile, x, y, tileRotation, visualLayerContainer);
-
-                const hitboxLeft = this.constructLandTileLeftHitbox(tileId, x, y, tileRotation);
-                const hitboxRight = this.constructLandTileRightHitbox(tileId, x, y, tileRotation);
-                const hitboxCircle = this.constructLandTileCircleHitbox(tileId, x, y, tileRotation);
-                this.setupHitboxEventListeners(hitboxLeft, background, x, y);
-                this.setupHitboxEventListeners(hitboxRight, background, x, y);
-                this.setupHitboxEventListeners(hitboxCircle, background, x, y);
-                const hitboxTile = this.buildTile(tileId, [ hitboxLeft, hitboxRight, hitboxCircle ], x+y, `tile_${x}_${y}_${tileRotation}`);
-                this.placeTile(hitboxTile, x, y, tileRotation, hitboxLayerContainer);
-
-                const overlay = this.constructLandTileOverlay();
-                const overlayTile = this.buildTile(tileId, [ overlay ]);
-                this.placeTile(overlayTile, x, y, tileRotation, overlayLayerContainer);
-            });
+            this.createLegalTileMap(legalTilePlacementCoords, scrollmapContainer, 0);
 
             // Example to add a div on the game area
             document.getElementById('game_play_area').insertAdjacentHTML('beforeend', `
@@ -268,15 +277,11 @@ function (dojo, declare) {
                 switch( stateName )
                 {
                  case 'playerTurn':    
-                    const playableCardsIds = args.playableCardsIds; // returned by the argPlayerTurn
-
-                    // Add test action buttons in the action status bar, simulating a card click:
-                    playableCardsIds.forEach(
-                        cardId => this.statusBar.addActionButton(_('Play card with id ${card_id}').replace('${card_id}', cardId), () => this.onCardClick(cardId))
-                    ); 
-
-                    this.statusBar.addActionButton(_('Pass'), () => this.bgaPerformAction("actPass"), { color: 'secondary' }); 
-                    break;
+                    this.bga.statusBar.addActionButton(_('Rotate'), () => {
+                        this.rotationDegrees = (this.rotationDegrees + 90) % 360;
+                        this.destroyLegalTileMap();
+                        this.createLegalTileMap(this.legalTilePlacementCoords, this.scrollmapContainer, this.rotationDegrees);
+                    });
                 }
             }
         },
@@ -290,6 +295,53 @@ function (dojo, declare) {
             script.
         
         */
+        destroyLegalTileMap: function() {
+            const tileContainer = document.getElementById('legal-tile-container');
+            tileContainer.remove();
+        },
+
+        createLegalTileMap: function(legalTilePlacementCoords, scrollmapContainer, rotationDegrees) {
+            const legalTileContainer = document.createElement('div');
+            legalTileContainer.id = "legal-tile-container";
+            scrollmapContainer.appendChild(legalTileContainer);
+
+            const visualLayerContainer = document.createElement('div');
+            visualLayerContainer.id = 'visual-layer';
+            legalTileContainer.appendChild(visualLayerContainer);
+
+            const hitboxLayerContainer = document.createElement('div');
+            hitboxLayerContainer.id = 'hitbox-layer';
+            legalTileContainer.appendChild(hitboxLayerContainer);
+
+            const overlayLayerContainer = document.createElement('div');
+            overlayLayerContainer.id = 'overlay-layer';
+            legalTileContainer.appendChild(overlayLayerContainer);
+
+            Object.entries(legalTilePlacementCoords[rotationDegrees]).forEach(([coordinates, tile]) => {
+                const [ x, y ] = this.getCoordinatesFromString(coordinates);
+                const tileType = tile["type"];
+                const tileRotation = tile["rotation"];
+                const tileId = tile['id'];
+
+                const background = this.constructLandTileBackground(tileId, false);
+                const backgroundTile = this.buildTile(tileId, [ background ]);
+                this.placeTile(backgroundTile, x, y, tileRotation, visualLayerContainer);
+
+                const hitboxLeft = this.constructLandTileLeftHitbox(tileId, x, y, tileRotation);
+                const hitboxRight = this.constructLandTileRightHitbox(tileId, x, y, tileRotation);
+                const hitboxCircle = this.constructLandTileCircleHitbox(tileId, x, y, tileRotation);
+                this.setupHitboxEventListeners(hitboxLeft, background, x, y);
+                this.setupHitboxEventListeners(hitboxRight, background, x, y);
+                this.setupHitboxEventListeners(hitboxCircle, background, x, y);
+                const hitboxTile = this.buildTile(tileId, [ hitboxLeft, hitboxRight, hitboxCircle ], x+y, `tile_${x}_${y}_${tileRotation}`);
+                this.placeTile(hitboxTile, x, y, tileRotation, hitboxLayerContainer);
+
+                const overlay = this.constructLandTileOverlay();
+                const overlayTile = this.buildTile(tileId, [ overlay ]);
+                this.placeTile(overlayTile, x, y, tileRotation, overlayLayerContainer);
+            });
+        },
+
         buildTile: function(tileId, children, zIndex = null, name = null) {
             const tileContainer = document.createElement('div');
             tileContainer.classList.add('tile-land-container');
