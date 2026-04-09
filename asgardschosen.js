@@ -172,12 +172,10 @@ function (dojo, declare) {
                 }
             };
 
-            const scrollmapContainer = document.getElementsByClassName('scrollmap_scrollable')[0];
-            this.scrollmapContainer = scrollmapContainer;
             this.legalTilePlacementCoords = legalTilePlacementCoords;
             this.rotationDegrees = 0;
 
-            this.createLegalTileMap(legalTilePlacementCoords, scrollmapContainer, 0);
+            this.createLegalTileMap(legalTilePlacementCoords, 0);
 
             // Example to add a div on the game area
             document.getElementById('game_play_area').insertAdjacentHTML('beforeend', `
@@ -280,8 +278,13 @@ function (dojo, declare) {
                     this.bga.statusBar.addActionButton(_('Rotate'), () => {
                         this.rotationDegrees = (this.rotationDegrees + 90) % 360;
                         this.destroyLegalTileMap();
-                        this.createLegalTileMap(this.legalTilePlacementCoords, this.scrollmapContainer, this.rotationDegrees);
+                        this.createLegalTileMap(this.legalTilePlacementCoords, this.rotationDegrees);
                     });
+                    this.bga.statusBar.addActionButton(_('Cancel'), () => {
+                        this.removeLandTile(this.placedTile);
+                        this.createLegalTileMap(this.legalTilePlacementCoords, this.rotationDegrees);
+                    });
+
                 }
             }
         },
@@ -300,7 +303,22 @@ function (dojo, declare) {
             tileContainer.remove();
         },
 
-        createLegalTileMap: function(legalTilePlacementCoords, scrollmapContainer, rotationDegrees) {
+        // this is actually insane work
+        // also really unhappy w these function signatures
+        // tileId stuff maybe should go in a map and pass that instead?
+        createLegalTileMap: function(legalTilePlacementCoords, rotationDegrees) {
+            const scrollmapContainer = document.getElementsByClassName('scrollmap_scrollable')[0];
+
+            // create legalMove container
+
+            // create visual layer
+
+            // create hitbox layer
+
+            // create overlay layer
+
+            // wireup hitboxes w callbacks
+
             const legalTileContainer = document.createElement('div');
             legalTileContainer.id = "legal-tile-container";
             scrollmapContainer.appendChild(legalTileContainer);
@@ -330,9 +348,9 @@ function (dojo, declare) {
                 const hitboxLeft = this.constructLandTileLeftHitbox(tileId, x, y, tileRotation);
                 const hitboxRight = this.constructLandTileRightHitbox(tileId, x, y, tileRotation);
                 const hitboxCircle = this.constructLandTileCircleHitbox(tileId, x, y, tileRotation);
-                this.setupHitboxEventListeners(hitboxLeft, background, x, y);
-                this.setupHitboxEventListeners(hitboxRight, background, x, y);
-                this.setupHitboxEventListeners(hitboxCircle, background, x, y);
+                this.setupHitboxEventListeners(hitboxLeft, background, x, y, tileRotation, tileId);
+                this.setupHitboxEventListeners(hitboxRight, background, x, y, tileRotation, tileId);
+                this.setupHitboxEventListeners(hitboxCircle, background, x, y, tileRotation, tileId);
                 const hitboxTile = this.buildTile(tileId, [ hitboxLeft, hitboxRight, hitboxCircle ], x+y, `tile_${x}_${y}_${tileRotation}`);
                 this.placeTile(hitboxTile, x, y, tileRotation, hitboxLayerContainer);
 
@@ -431,13 +449,17 @@ function (dojo, declare) {
             return tileOverlay;
         },
 
-        setupHitboxEventListeners: function(hitbox, background, x, y) {
+        setupHitboxEventListeners: function(hitbox, background, x, y, tileRotation, tileId) {
             hitbox.addEventListener("mouseenter", () => {
                 background.style.display = "";
             });
             hitbox.addEventListener("mouseleave", () => {
                 background.style.display = "none";
-            })
+            });
+            hitbox.addEventListener("click", () => {
+                this.placedTile = tileId;
+                this.onTilePlaced(x, y, tileRotation, tileId);
+            });
         },
 
         placeLandTile: function (x, y, rotation_degrees, tile_id) {
@@ -469,6 +491,11 @@ function (dojo, declare) {
             tile.style.transform = `rotate(${rotation_degrees}deg)`;
             tile.style.left = `${Math.floor(DISPLAY_X / 2) * this.TERRAIN_WIDTH}px`;
             tile.style.top = `${Math.floor(DISPLAY_Y / 2) * -this.TERRAIN_WIDTH}px`;
+        },
+
+        removeLandTile(tileId) {
+            const tile = document.getElementById(tileId);
+            tile.remove();
         },
 
         placeCityTile: function (x, y, rotation_degrees, tile_id) {
@@ -539,6 +566,11 @@ function (dojo, declare) {
         */
         
         // Example:
+
+        onTilePlaced: function(x, y, tileRotation, tileId) {
+            this.destroyLegalTileMap();
+            this.placeLandTile(x, y, tileRotation, tileId);
+        },
         
         onCardClick: function( card_id )
         {
